@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="module_description">Personaliza el feed, la reproducción y las descargas. Abre TikTok → Perfil → ☰ → Ajustes del mod.</string>
+    <string name="module_description">Personaliza el feed, la reproducción y las descargas. Abre TikTok → Perfil → ☰ → Ajustes y privacidad → TiktokPatchXposed.</string>
 </resources>

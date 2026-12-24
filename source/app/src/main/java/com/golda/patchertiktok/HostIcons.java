@@ -20,10 +20,6 @@ final class HostIcons {
         }
     }
 
-    static boolean isIcon(Object view) {
-        return view != null && TYPE.equals(view.getClass().getName());
-    }
-
     @android.annotation.SuppressLint("DiscouragedApi")
     static void configure(ImageView image, String name, int width, int height, int tint)
             throws ReflectiveOperationException {

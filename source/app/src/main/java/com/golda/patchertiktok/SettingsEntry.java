@@ -82,11 +82,6 @@ final class SettingsEntry {
         }
     }
 
-    static boolean openFromProfile(android.view.View row) {
-        if (row == null || !row.isAttachedToWindow() || !row.isShown()) return false;
-        return open(row.getContext());
-    }
-
     static boolean open(Context context) {
         long now = SystemClock.uptimeMillis();
         if (lastOpen != 0 && now - lastOpen < 600) return false;

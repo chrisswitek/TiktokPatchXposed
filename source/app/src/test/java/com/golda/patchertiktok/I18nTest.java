@@ -15,16 +15,16 @@ import java.util.regex.Pattern;
 import org.junit.Test;
 
 public class I18nTest {
-    @Test public void descriptionsPointToTheActualProfileMenuInEveryLocale() throws Exception {
+    @Test public void descriptionsPointToTheModulesPageInEveryLocale() throws Exception {
         java.nio.file.Path resources = java.nio.file.Paths.get("src", "main", "res");
         Map<String, String[]> tables = I18n.tables();
         for (String code : new String[]{"en", "ru", "uk", "be", "de", "es", "pt", "fr", "it", "pl", "tr", "id", "ar", "zh"}) {
             String folder = "en".equals(code) ? "values" : "values-" + ("id".equals(code) ? "in" : code);
             String xml = new String(java.nio.file.Files.readAllBytes(resources.resolve(folder).resolve("strings.xml")),
                     java.nio.charset.StandardCharsets.UTF_8);
-            String menu = tables.get("be".equals(code) ? "ru" : code)[I18n.S.MOD_SETTINGS.ordinal()];
+            String menu = tables.get("be".equals(code) ? "ru" : code)[I18n.S.APP_NAME.ordinal()];
             assertTrue(code + " missing TikTok menu", xml.contains("☰"));
-            assertTrue(code + " should point to " + menu, xml.indexOf(menu) > xml.indexOf("☰"));
+            assertTrue(code + " should point to " + menu, xml.lastIndexOf(menu) > xml.indexOf("☰"));
         }
     }
 
@@ -95,19 +95,18 @@ public class I18nTest {
             for (Map.Entry<String, String[]> entry : I18n.tables().entrySet()) {
                 I18n.use(Locale.forLanguageTag(entry.getKey()));
                 for (I18n.S key : I18n.S.values()) assertEquals(key.name(), entry.getValue()[key.ordinal()], I18n.get(key));
-                assertFalse(I18n.get(I18n.S.MOD_SETTINGS).equals(I18n.get(I18n.S.APP_NAME)));
                 String label = I18n.get(I18n.S.HIDE_PHOTOS);
                 org.junit.Assert.assertTrue(SettingsSearch.terms(label).length > 0);
                 org.junit.Assert.assertTrue(new SettingsSearch(Prefs.HIDE_PHOTOS, label).matches(SettingsSearch.terms(label)));
             }
             I18n.use(Locale.forLanguageTag("ru-RU"));
-            assertEquals("Настройки мода", I18n.get(I18n.S.MOD_SETTINGS));
+            assertEquals("Лента", I18n.get(I18n.S.SECTION_FEED));
             I18n.use(Locale.forLanguageTag("be-BY"));
-            assertEquals("Настройки мода", I18n.get(I18n.S.MOD_SETTINGS));
+            assertEquals("Лента", I18n.get(I18n.S.SECTION_FEED));
             I18n.use(Locale.forLanguageTag("zh-Hans"));
-            assertEquals("模组设置", I18n.get(I18n.S.MOD_SETTINGS));
+            assertEquals("推荐内容", I18n.get(I18n.S.SECTION_FEED));
             I18n.use(null);
-            assertEquals("Mod settings", I18n.get(I18n.S.MOD_SETTINGS));
+            assertEquals("Feed", I18n.get(I18n.S.SECTION_FEED));
             assertEquals(system, Locale.getDefault());
         } finally {
             I18n.use(Locale.ENGLISH);

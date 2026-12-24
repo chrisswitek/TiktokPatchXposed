@@ -11,8 +11,6 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Before;
@@ -50,8 +48,6 @@ public class SettingsTransitionUiTest {
 
     private ActivityController<Host> lifecycle;
     private Host host;
-    private FrameLayout menu;
-    private LinearLayout row;
 
     @Before public void setup() throws Exception {
         Field debounce = SettingsEntry.class.getDeclaredField("lastOpen");
@@ -61,16 +57,6 @@ public class SettingsTransitionUiTest {
         host = lifecycle.get();
         shadowOf(host.getSystemService(ActivityManager.class)).setIsLowRamDevice(false);
         shadowOf(host.getSystemService(PowerManager.class)).setIsPowerSaveMode(false);
-        menu = new FrameLayout(host);
-        row = new LinearLayout(host);
-        TextView title = new TextView(host);
-        title.setText("Настройки мода");
-        row.addView(title);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(600, 112);
-        lp.leftMargin = 24;
-        lp.topMargin = 350;
-        menu.addView(row, lp);
-        host.setContentView(menu);
         settle();
     }
 
@@ -109,9 +95,9 @@ public class SettingsTransitionUiTest {
         assertFalse(SettingsTransition.supported(host.getResources()));
     }
 
-    @Test public void menuRowOpensOneFullScreenActivityEvenOnRapidTaps() {
-        assertTrue(SettingsEntry.openFromProfile(row));
-        assertFalse(SettingsEntry.openFromProfile(row));
+    @Test public void rowOpensOneFullScreenActivityEvenOnRapidTaps() {
+        assertTrue(SettingsEntry.open(host));
+        assertFalse(SettingsEntry.open(host));
         assertEquals(1, host.launches);
         assertNull(host.options);
         assertEquals(SettingsEntry.HOST_ACTIVITY, host.opened.getComponent().getClassName());
@@ -121,92 +107,8 @@ public class SettingsTransitionUiTest {
         assertFalse(host.opened.hasExtra("com.golda.patchertiktok.FROM_PROFILE"));
     }
 
-    @Test public void onlyTheCurrentProfileMenuMayBeDismissedAfterLaunch() {
-        class MenuFragment {
-            View view = menu;
-            String tag = "page_setting";
-            public View getView() { return view; }
-            public String getHoxNodeTag() { return tag; }
-        }
-        class Pager extends FrameLayout {
-            int position = 4;
-            int scrolls;
-            boolean wrongName;
-            Pager() { super(host); }
-            public Object getAdapter() { return this; }
-            public int getCount() { return 5; }
-            public int getCurrentItem() { return position; }
-            @Override public android.content.res.Resources getResources() {
-                if (getId() != 0x7f0100b5 && getId() != 0x810100b5) return super.getResources();
-                return new android.content.res.Resources(host.getAssets(), host.getResources().getDisplayMetrics(),
-                        host.getResources().getConfiguration()) {
-                    @Override public String getResourceEntryName(int id) {
-                        return wrongName ? "profile_tabs" : "viewpager";
-                    }
-                };
-            }
-            @Override public boolean performAccessibilityAction(int action, Bundle args) {
-                assertEquals(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, action);
-                scrolls++;
-                position--;
-                return true;
-            }
-        }
-        Pager pager = new Pager();
-        pager.setId(0x7f0100b5);
-        host.setContentView(pager);
-        pager.addView(menu);
-        settle();
-        MenuFragment owner = new MenuFragment();
-        ProfileMenuEntry.dismissMenu(owner, row);
-        owner.tag = "page_profile";
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        owner.tag = "page_setting";
-        pager.wrongName = true;
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        pager.wrongName = false;
-        pager.position = 0;
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        assertEquals(0, pager.scrolls);
-        pager.position = 4;
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        assertEquals(1, pager.scrolls);
-        assertEquals(3, pager.position);
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        pager.position = 4;
-        owner.view = new FrameLayout(host);
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        owner.view = menu;
-        // A package ID above 0x7f makes a valid Android resource ID negative.
-        pager.setId(0x810100b5);
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        assertEquals(2, pager.scrolls);
-        pager.position = 4;
-        pager.removeView(menu);
-        ProfileMenuEntry.dismissMenu(owner, menu);
-        assertEquals(2, pager.scrolls);
-    }
-
-    @Test public void scrollingTheRowDoesNotChangeTheWindowAnimation() {
-        row.setTranslationY(-390);
-        settle();
-        SettingsEntry.openFromProfile(row);
-        assertEquals(1, host.launches);
-        assertNull(host.options);
-        assertEquals(0, host.opened.getFlags() & Intent.FLAG_ACTIVITY_NO_ANIMATION);
-    }
-
-    @Test public void hiddenOrDetachedEntriesCannotLaunchAStaleWindow() {
-        row.setVisibility(View.GONE);
-        SettingsEntry.openFromProfile(row);
-        row.setVisibility(View.VISIBLE);
-        menu.removeView(row);
-        SettingsEntry.openFromProfile(row);
-        assertEquals(0, host.launches);
-    }
-
     @Test public void actualSettingsWindowFillsTheContentAreaAndBackFinishesIt() {
-        SettingsEntry.openFromProfile(row);
+        SettingsEntry.open(host);
         try (ActivityController<ModSettingsActivity> screen =
                      Robolectric.buildActivity(ModSettingsActivity.class, host.opened)) {
             ModSettingsActivity settings = screen.get();
@@ -236,11 +138,11 @@ public class SettingsTransitionUiTest {
     @Test public void failedLaunchDoesNotDebounceAValidRetry() {
         host.failLaunch = true;
         try {
-            SettingsEntry.openFromProfile(row);
+            SettingsEntry.open(host);
             fail("Expected the failed start to reach the guarded click handler");
         } catch (android.content.ActivityNotFoundException expected) { }
         host.failLaunch = false;
-        SettingsEntry.openFromProfile(row);
+        SettingsEntry.open(host);
         assertEquals(1, host.launches);
         assertNull(host.options);
     }
@@ -248,22 +150,9 @@ public class SettingsTransitionUiTest {
     @Test public void unknownHostsKeepTheirWindowAnimationWhenDevicePolicyChanges() {
         shadowOf(host.getSystemService(ActivityManager.class)).setIsLowRamDevice(true);
         shadowOf(host.getSystemService(PowerManager.class)).setIsPowerSaveMode(true);
-        SettingsEntry.openFromProfile(row);
+        SettingsEntry.open(host);
         assertNull(host.options);
         assertEquals(0, host.opened.getFlags() & Intent.FLAG_ACTIVITY_NO_ANIMATION);
         assertTrue(host.opened.getBooleanExtra(ModSettingsActivity.EXTRA, false));
-    }
-
-    @Test public void bothEntrancesUseExactlyTheSameActivityFlagsAndOptions() {
-        SettingsEntry.openFromProfile(row);
-        Intent profile = host.opened;
-        assertNull(host.options);
-        shadowOf(Looper.getMainLooper()).idleFor(700, TimeUnit.MILLISECONDS);
-        SettingsEntry.open(host);
-        assertEquals(2, host.launches);
-        assertEquals(profile.getComponent(), host.opened.getComponent());
-        assertEquals(profile.getFlags(), host.opened.getFlags());
-        assertEquals(profile.getExtras().keySet(), host.opened.getExtras().keySet());
-        assertNull(host.options);
     }
 }

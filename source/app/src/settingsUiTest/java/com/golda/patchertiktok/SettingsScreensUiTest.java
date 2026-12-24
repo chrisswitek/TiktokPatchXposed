@@ -231,8 +231,8 @@ public class SettingsScreensUiTest {
     }
 
     @Test public void opensHome() throws Exception {
-        assertEquals("Настройки мода", I18n.get(S.MOD_SETTINGS));
-        assertNotNull(label(I18n.get(S.MOD_SETTINGS)));
+        assertEquals("Лента", I18n.get(S.SECTION_FEED));
+        assertNotNull(label(I18n.get(S.APP_NAME)));
         assertNotNull(label(I18n.get(S.SECTION_FEED)));
         assertNotNull(label(I18n.get(S.MORE)));
         capture("home-ru");

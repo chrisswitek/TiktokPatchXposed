@@ -2,6 +2,13 @@
 
 [Русский](README.md) | **English**
 
+> **This is a fork of [hik0w/TiktokPatchXposed](https://github.com/hik0w/TiktokPatchXposed).** It adds:
+> - your own Saved, Liked and Reposted videos oldest first or shuffled, fetched from TikTok's servers instead of sorting what is already loaded;
+> - a search in these three lists, and a start date for Saved and Liked;
+> - a watch recap that stays on your phone.
+>
+> Download: [releases of this fork](https://github.com/chrisswitek/TiktokPatchXposed/releases). The APK is signed with a different key, so uninstall the original module first. Tested on TikTok 48.3.3 with Android 16.
+
 An LSPosed module for TikTok. It removes ads, lets you download anything in the quality you want,
 turns on features TikTok rolls out only to some people, and adds many small things: auto-scroll
 everywhere, your own color, font and AMOLED theme, hiding parts of the screen, country flags,
@@ -41,7 +48,7 @@ they survive TikTok updates.
 ### Where to find settings
 
 - **4.5.0** — Profile → ☰ → Settings and privacy → TiktokPatchXposed.
-- **4.6.0 in development** — Profile → ☰ → Mod settings.
+- **4.6.0 in development** — Profile → ☰ → Settings and privacy → TiktokPatchXposed.
 
 Settings follow TikTok’s language and are available in 13 languages. A Restart button appears
 when needed. Before moving from 4.5.0, export a JSON backup under More. The new version uses

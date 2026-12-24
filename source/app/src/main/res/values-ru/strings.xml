@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="module_description">Фильтры ленты, воспроизведение и загрузки. Откройте TikTok → Профиль → ☰ → Настройки мода.</string>
+    <string name="module_description">Фильтры ленты, воспроизведение и загрузки. Откройте TikTok → Профиль → ☰ → Настройки и конфиденциальность → TiktokPatchXposed.</string>
 </resources>
